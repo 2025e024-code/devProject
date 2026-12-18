@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>イベント詳細 | BoardGame Meetup</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f5f8;
+            color: #333;
+        }
+
+        header {
+            background: #293b5f;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #293b5f;
+        }
+
+        .info {
+            line-height: 2;
+        }
+
+        .date {
+            padding: 15px;
+            margin-top: 12px;
+            background: #f4f5f8;
+            border-radius: 8px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            margin-top: 15px;
+            background: #293b5f;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .button:hover {
+            background: #40577f;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎲 BoardGame Meetup</h1>
+    <p>イベント詳細</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>{{ event.title }}</h2>
+
+        <div class="info">
+            <p>🎲 ボードゲーム：{{ event.game_name }}</p>
+
+            <p>
+                📍 開催場所：
+                {{ event.location|default:"未定" }}
+            </p>
+
+            <p>
+                📮 郵便番号：
+                {{ event.postal_code|default:"未登録" }}
+            </p>
+
+            <p>👤 主催者：{{ event.organizer.username }}</p>
+
+            <p>
+                📝 イベント説明：
+                {{ event.description|default:"説明はありません。"|linebreaksbr }}
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📅 開催候補日</h2>
+
+        {% for event_date in event.event_dates.all %}
+            <div class="date">
+                {{ event_date.date|date:"Y年m月d日" }}
+            </div>
+        {% empty %}
+            <p>候補日はまだ登録されていません。</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>👥 参加者の日程調整</h2>
+
+        <p>午前・午後・夜の空き時間を登録できる機能を追加予定です。</p>
+    </div>
+
+    <a href="{% url 'boardgame:home' %}" class="button">
+        ホームに戻る
+    </a>
+
+</div>
+
+<footer>
+    BoardGame Meetup © 2026
+</footer>
+
+</body>
+</html>

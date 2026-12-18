@@ -1,0 +1,131 @@
+
+{% extends 'sns/base.html' %}
+
+{% block title %}SNSタイムライン{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">タイムライン</h2>
+
+{% if query %}
+    <div class="alert alert-info">
+        「{{ query }}」の検索結果
+    </div>
+{% endif %}
+
+{% if user.is_authenticated %}
+    <div class="mb-4">
+        <p>こんにちは、{{ user.username }} さん</p>
+        <a href="{% url 'post_create' %}" class="btn btn-primary">
+            新規投稿
+        </a>
+    </div>
+{% else %}
+    <div class="mb-4">
+        <a href="{% url 'login' %}" class="btn btn-primary">ログイン</a>
+        <a href="{% url 'signup' %}" class="btn btn-outline-primary">ユーザー登録</a>
+    </div>
+{% endif %}
+
+{% for post in posts %}
+
+<div class="card mb-3 shadow-sm">
+    <div class="card-body">
+
+        <h5 class="card-title">
+            {{ post.author.username }}
+        </h5>
+
+        <p class="card-text">
+            {{ post.content }}
+        </p>
+
+        <p class="text-muted small">
+            {{ post.created_at }}
+        </p>
+
+        <a href="{% url 'post_detail' post.pk %}"
+           class="btn btn-outline-primary btn-sm">
+            続きを読む
+        </a>
+
+        {% if user.is_authenticated %}
+            <button type="button"
+                    class="like-btn btn btn-outline-danger btn-sm"
+                    data-pk="{{ post.pk }}">
+                {% if user in post.likes.all %}
+                    ♥
+                {% else %}
+                    ♡
+                {% endif %}
+            </button>
+        {% endif %}
+
+        <span id="like-count-{{ post.pk }}">
+            {{ post.likes.count }}
+        </span>
+        いいね
+
+    </div>
+</div>
+
+{% empty %}
+
+    {% if query %}
+        <div class="alert alert-warning">
+            該当する投稿はありませんでした。
+        </div>
+    {% else %}
+        <p class="text-muted">まだ投稿はありません。</p>
+    {% endif %}
+
+{% endfor %}
+
+{% if user.is_authenticated %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const likeBtns = document.querySelectorAll('.like-btn');
+
+    likeBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const button = this;
+            const postId = button.dataset.pk;
+            const url = `/post/${postId}/like/`;
+
+            button.disabled = true;
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network error');
+                }
+                return response.json();
+            })
+            .then(data => {
+                const countSpan = document.getElementById(
+                    `like-count-${postId}`
+                );
+
+                countSpan.textContent = data.count;
+                button.textContent = data.liked ? '♥' : '♡';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('いいねの処理に失敗しました。');
+            })
+            .finally(() => {
+                button.disabled = false;
+            });
+        });
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}
